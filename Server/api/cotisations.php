@@ -26,15 +26,14 @@
                 echo json_encode(["message" => " tsisy ltie a tsisy"]);
             }
         }else {
-            $query = "SELECT * FROM `cotisations";
-            $stmt = db->prepare($query);
-            $stmt->execute();
-    
-            $cotisations = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-            echo json_encode($cotisations);
-
-        }
+        $query = "SELECT * FROM cotisations";
+        $stmt = $db->prepare($query);
+        $stmt->execute();
+        
+        $cotisation = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        echo json_encode($cotisation);
+    }
 
         
     }
