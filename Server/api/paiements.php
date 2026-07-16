@@ -74,3 +74,64 @@ if ($method === "POST") {
         }
 
     }
+
+    
+if ($method  === "PUT") {
+    $data = json_decode(file_get_contents("php://input"));
+
+    if (
+        !isset($data->id) 
+    ) {
+        echo json_encode([
+            "message"=>"id requise"
+        ]);
+        exit;
+    }
+    $query = "UPDATE paiements SET member_id = :member_id, type = :type, montant = :montant, mode_paiement = :mode_paiement, description = :description, date_paiement = :date_paiement WHERE id = :id";
+
+    $stmt = $db->prepare($query);
+
+        $stmt->bindParam(":id", $data->id);
+        $stmt->bindParam(":member_id", $data->member_id);
+        $stmt->bindParam(":type", $data->type);
+        $stmt->bindParam(":montant", $data->montant);
+        $stmt->bindParam(":mode_paiement", $data->mode_paiement);
+        $stmt->bindParam(":description", $data->description);
+        $stmt->bindParam(":date_paiement", $data->date_paiement);       
+
+    if ($stmt->execute()) {
+        echo json_encode([
+            "message" => "modification du paiement avec succès"
+        ]);
+    } else{
+        echo json_encode([
+            "message" => "Erreur lors de la modification"
+        ]);
+    }
+}
+
+
+
+if ($method === "DELETE") {
+    $data = json_decode(file_get_contents("php://input"));
+
+    if (
+        !isset($data->id) 
+    ) {
+        echo json_encode([
+            "message"=>"id requise"
+        ]);
+        exit;
+    }
+
+    $query = "DELETE FROM paiements WHERE id = :id";
+     $stmt = $db->prepare($query);
+    $stmt->bindParam(":id", $data->id);
+
+    if ($stmt->execute()) {
+        echo json_encode(["message" => "Supression du membre avec succé"]);
+    } else {
+        echo json_encode(["message" => "Erreur de supression    "]);
+    }
+
+}
