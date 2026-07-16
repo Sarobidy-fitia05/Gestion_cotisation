@@ -10,13 +10,32 @@ $db = $database->connect();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === "GET") {
-    $query = "SELECT * FROM members";
-    $stmt = $db->prepare($query);
-    $stmt->execute();
-    
-    $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    
-    echo json_encode($members);
+
+    if (isset($_GET['id']) && !empty($_GET['id'])) {
+        $id = intval($_GET['id']);
+
+        $query = "SELECT * FROM members WHERE id = :id";
+        $stmt = $db->prepare($query);
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $member = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($member) {
+            echo json_encode($member);
+        } else {
+            http_response_code(404);
+            echo json_encode(["message" => "Member not found"]);
+        }
+    } else {
+        $query = "SELECT * FROM members";
+        $stmt = $db->prepare($query);
+        $stmt->execute();
+        
+        $members = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        echo json_encode($members);
+    }
 
 }
 if ($method  === "POST") {

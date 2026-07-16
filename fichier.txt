@@ -1,0 +1,17 @@
+Server/
+│
+├── api/
+│   ├── members.php
+│   ├── cotisations.php
+│   ├── sous_cotisations.php
+│   ├── sous_cotisation_members.php
+│   ├── paiements.php
+│   ├── dashboard.php
+│
+├── config/
+│   └── database.php
+│
+├── utils/
+│   └── helpers.php (optionnel)
+│
+└── index.php (optionnel)
