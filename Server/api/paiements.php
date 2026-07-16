@@ -43,7 +43,6 @@ if ($method === "POST") {
         if (
             !isset($data->member_id) ||
             !isset($data->type) ||
-            !isset($data->reference_id) ||
             !isset($data->montant) ||
             !isset($data->mode_paiement) ||
             !isset($data->description) ||
@@ -54,16 +53,14 @@ if ($method === "POST") {
 
             exit;
         }
-        $query = "INSERT INTO paiements (member_id, type, date_fin, statut, mode_paiement, description, date_paiement) 
-                VALUES (:member_id, :type, :reference_id, :montant, :mode_paiement, :description, :date_paiement)";
+        $query = "INSERT INTO paiements (member_id, type, montant, mode_paiement, description, date_paiement) 
+                VALUES (:member_id, :type, :montant, :mode_paiement, :description, :date_paiement)";
 
         $stmt = $db->prepare($query);
 
         $stmt->bindParam(":member_id", $data->member_id);
         $stmt->bindParam(":type", $data->type);
-        $stmt->bindParam(":reference_id", $data->reference_id);
         $stmt->bindParam(":montant", $data->montant);
-        $stmt->bindParam(":type_cotisation", $data->type_cotisation);
         $stmt->bindParam(":mode_paiement", $data->mode_paiement);
         $stmt->bindParam(":description", $data->description);
         $stmt->bindParam(":date_paiement", $data->date_paiement);
