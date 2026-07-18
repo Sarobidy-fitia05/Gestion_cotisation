@@ -1,17 +1,6 @@
-Server/
-│
-├── api/
-│   ├── members.php
-│   ├── cotisations.php
-│   ├── sous_cotisations.php
-│   ├── sous_cotisation_members.php
-│   ├── paiements.php
-│   ├── dashboard.php
-│
-├── config/
-│   └── database.php
-│
-├── utils/
-│   └── helpers.php (optionnel)
-│
-└── index.php (optionnel)
+lancement du:
+php -S localhost:8000 
+
+
+endpoint :
+http://localhost/Gestion_cotisation/Server/api/
