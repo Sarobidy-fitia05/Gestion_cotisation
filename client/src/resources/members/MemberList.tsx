@@ -26,7 +26,7 @@ export const MemberList = () => (
       <TextField source="telephone" label="Tel" />
       <TextField source="adresse" label="Adresse" />
       <TextField source="poste" label="Place" />
-      <EditButton label=""/>
+      <EditButton />
       <DeleteButton label="" />
     </Datagrid>
   </List>

@@ -4,7 +4,7 @@ import api from '../services/api';
 const getResourceUrl = (resource: string) => `/${resource}.php`;
 
 export const dataProvider: DataProvider = {
-  // 1. Récupérer une liste
+  // 1. Récupérer une listea
   getList: async (resource, params): Promise<GetListResult> => {
     const response = await api.get(getResourceUrl(resource));
     return {
