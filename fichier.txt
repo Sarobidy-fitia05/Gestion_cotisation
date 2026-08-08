@@ -4,3 +4,6 @@ php -S localhost:8000
 
 endpoint :
 http://localhost/Gestion_cotisation/Server/api/
+
+TV-Ctisation :
+c'est une application, logiciel qui permet de gérer du cotisation d'une groupe ,qui permet au tresorier de gerer chaque cotisation du chacun du membre et  grouper 

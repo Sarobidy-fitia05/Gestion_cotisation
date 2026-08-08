@@ -1,51 +1,140 @@
 import { DataProvider, GetListResult, GetOneResult, CreateResult, UpdateResult, DeleteResult } from 'react-admin';
 import api from '../services/api';
 
-// Fonction utilitaire pour deviner le nom du fichier PHP selon la ressource
-// Exemple : 'members' -> '/members.php'
 const getResourceUrl = (resource: string) => `/${resource}.php`;
 
 export const dataProvider: DataProvider = {
-  // 1. Récupérer une liste (ex: pour la table des membres)
+  // 1. Récupérer une liste
   getList: async (resource, params): Promise<GetListResult> => {
-    // Tu pourras ajouter la pagination ou les filtres dans l'URL plus tard via params
     const response = await api.get(getResourceUrl(resource));
-    
-    // React Admin a strictement besoin d'un tableau 'data' et du total d'éléments
     return {
       data: response.data,
       total: response.data.length,
     };
   },
 
-  // 2. Récupérer un seul élément par son ID (ex: pour voir les détails)
+  // 2. Récupérer un seul élément
   getOne: async (resource, params): Promise<GetOneResult> => {
     const response = await api.get(`${getResourceUrl(resource)}?id=${params.id}`);
     return { data: response.data };
   },
 
-  // 3. Créer un nouvel enregistrement
-  create: async (resource, params): Promise<CreateResult> => {
-    const response = await api.post(getResourceUrl(resource), params.data);
-    return { data: response.data };
-  },
+  // 3. Créer un nouvel enregistrement (Mis à jour pour la photo)
+  // create: async (resource, params): Promise<CreateResult> => {
+  //   const data = params.data;
+  //     console.log("========== DONNÉES CREATE ==========");
+  // console.log(data);
+  // console.log("====================================");
 
-  // 4. Mettre à jour un enregistrement existant
-  update: async (resource, params): Promise<UpdateResult> => {
-    const response = await api.put(`${getResourceUrl(resource)}?id=${params.id}`, params.data);
-    return { data: response.data };
-  },
+  //   // Détection de la présence d'une photo/fichier
+  //   if (data.photo && data.photo.rawFile instanceof File) {
+  //     const formData = new FormData();
 
+  //     // Injection de tous les champs dans le FormData
+  //     Object.keys(data).forEach((key) => {
+  //       if (key === 'photo') {
+  //         // On extrait le fichier binaire natif
+  //         formData.append('photo', data.photo.rawFile);
+  //       } else if (data[key] !== undefined && data[key] !== null) {
+  //         formData.append(key, data[key]);
+  //       }
+  //     });
+
+  //     // Envoi Multipart via Axios
+  //     const response = await api.post(getResourceUrl(resource), formData, {
+  //       headers: {
+  //         'Content-Type': 'multipart/form-data',
+  //       },
+  //     });
+
+  //     return { data: response.data };
+  //   }
+
+  //   // Envoi classique (JSON) s'il n'y a pas de fichier
+  //   const response = await api.post(getResourceUrl(resource), data);
+  //   return { data: response.data };
+  // },
+
+create: async (resource, params): Promise => {
+  const data = params.data;
+
+
+  try {
+    const response = await api.post(
+      getResourceUrl(resource),
+      data
+    );
+
+    return {
+      data: response.data
+    };
+
+  } catch (error: any) {
+    throw error;
+  }
+},
+
+
+  // 4. Mettre à jour un enregistrement
+  // update: async (resource, params): Promise<UpdateResult> => {
+  //   // Astuce PHP : PHP ne lit pas naturellement multipart/form-data lors des requêtes PUT.
+  //   // Si vous devez gérer l'upload de photo lors d'un update, il vaut mieux faire un POST avec un header 'X-HTTP-Method-Override: PUT' ou envoyer du JSON/Base64.
+  //   const response = await api.put(`${getResourceUrl(resource)}?id=${params.id}`, params.data);
+  //   return { data: response.data };
+  // },
+
+
+  update: async (resource, params) => {
+
+        const data = {
+            ...params.data,
+            id: params.id,
+        };
+
+        console.log("========== UPDATE ==========");
+        console.log("ID :", params.id);
+        console.log("DATA :", data);
+
+        const response = await api.put(
+            getResourceUrl(resource),
+            data
+        );
+
+        console.log("RESPONSE PHP :", response.data);
+
+        return {
+            data: response.data,
+        };
+    },
   // 5. Supprimer un enregistrement
-  delete: async (resource, params): Promise<DeleteResult> => {
-    await api.delete(`${getResourceUrl(resource)}?id=${params.id}`);
-    return { data: { id: params.id } as any };
-  },
+  // delete: async (resource, params): Promise<DeleteResult> => {
+  //   await api.delete(`${getResourceUrl(resource)}?id=${params.id}`);
+  //   return { data: { id: params.id } as any };
+  // },
 
-  // Ces méthodes sont requises par l'interface DataProvider de React Admin.
-  // On les laisse vides ou basiques pour l'instant.
-  getMany: async (resource, params) => { return { data: [] }; },
-  getManyReference: async (resource, params) => { return { data: [], total: 0 }; },
-  updateMany: async (resource, params) => { return { data: [] }; },
-  deleteMany: async (resource, params) => { return { data: [] }; },
+  // getMany: async () => ({ data: [] }),
+  // getManyReference: async () => ({ data: [], total: 0 }),
+  // updateMany: async () => ({ data: [] }),
+  // deleteMany: async () => ({ data: [] }),
+
+  delete: async (resource, params) => {
+
+  console.log("========== DELETE ==========");
+  console.log("ID :", params.id);
+
+  const response = await api.delete(
+    getResourceUrl(resource),
+    {
+      data: {
+        id: params.id,
+      },
+    }
+  );
+
+  console.log("RESPONSE PHP :", response.data);
+
+  return {
+    data: response.data,
+  };
+},
 };

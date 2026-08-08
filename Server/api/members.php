@@ -41,36 +41,57 @@ if ($method === "GET") {
     }
 
 }
-if ($method  === "POST") {
+
+if ($method === "POST") {
+
     $data = json_decode(file_get_contents("php://input"));
 
     if (
-        !isset($data->nom) || 
+        !isset($data->nom) ||
         !isset($data->prenom) ||
         !isset($data->telephone) ||
         !isset($data->adresse) ||
         !isset($data->poste)
     ) {
         echo json_encode([
-            "message"=>"donnée incompètes"
+            "message" => "Données incomplètes"
         ]);
         exit;
     }
-    $query = "INSERT INTO members (nom, prenom, telephone, adresse, poste) VALUES (:nom, :prenom, :telephone, :adresse, :poste)";
+
+    $query = "
+        INSERT INTO members 
+        (nom, prenom, telephone, adresse, poste)
+        VALUES 
+        (:nom, :prenom, :telephone, :adresse, :poste)
+    ";
 
     $stmt = $db->prepare($query);
 
-    $stmt->bindParam("nom", $data->nom);
-    $stmt->bindParam("prenom", $data->prenom);
-    $stmt->bindParam("telephone", $data->telephone);
-    $stmt->bindParam("adresse", $data->adresse);
-    $stmt->bindParam("poste", $data->poste);
+    $stmt->bindParam(":nom", $data->nom);
+    $stmt->bindParam(":prenom", $data->prenom);
+    $stmt->bindParam(":telephone", $data->telephone);
+    $stmt->bindParam(":adresse", $data->adresse);
+    $stmt->bindParam(":poste", $data->poste);
 
     if ($stmt->execute()) {
+
+        // Récupérer l'ID généré par MySQL
+        $id = $db->lastInsertId();
+
         echo json_encode([
-            "message" => "membre ajouté avec succès"
+            "id" => (int) $id,
+            "nom" => $data->nom,
+            "prenom" => $data->prenom,
+            "telephone" => $data->telephone,
+            "adresse" => $data->adresse,
+            "poste" => $data->poste
         ]);
-    } else{
+
+    } else {
+
+        http_response_code(500);
+
         echo json_encode([
             "message" => "Erreur lors de l'ajout"
         ]);
@@ -78,18 +99,68 @@ if ($method  === "POST") {
 }
 
 
-if ($method  === "PUT") {
+// if ($method  === "PUT") {
+//     $data = json_decode(file_get_contents("php://input"));
+
+//     if (
+//         !isset($data->id) 
+//     ) {
+//         echo json_encode([
+//             "message"=>"id requise"
+//         ]);
+//         exit;
+//     }
+//     $query = "UPDATE members SET nom = :nom, prenom = :prenom, telephone = :telephone, adresse = :adresse,  poste = :poste WHERE id = :id";
+
+//     $stmt = $db->prepare($query);
+
+//     $stmt->bindParam(":id", $data->id);
+//     $stmt->bindParam(":nom", $data->nom);
+//     $stmt->bindParam(":prenom", $data->prenom);
+//     $stmt->bindParam(":telephone", $data->telephone);
+//     $stmt->bindParam(":adresse", $data->adresse);
+//     $stmt->bindParam(":poste", $data->poste);
+
+//     if ($stmt->execute()) {
+//         echo json_encode([
+//             "message" => "modification du membre avec succès"
+//         ]);
+//     } else{
+//         echo json_encode([
+//             "message" => "Erreur lors de la modification"
+//         ]);
+//     }
+// }
+
+
+if ($method === "PUT") {
+
     $data = json_decode(file_get_contents("php://input"));
 
     if (
-        !isset($data->id) 
+        !isset($data->id) ||
+        !isset($data->nom) ||
+        !isset($data->prenom) ||
+        !isset($data->telephone) ||
+        !isset($data->adresse) ||
+        !isset($data->poste)
     ) {
         echo json_encode([
-            "message"=>"id requise"
+            "message" => "Données incomplètes"
         ]);
         exit;
     }
-    $query = "UPDATE members SET nom = :nom, prenom = :prenom, telephone = :telephone, adresse = :adresse,  poste = :poste WHERE id = :id";
+
+    $query = "
+        UPDATE members
+        SET
+            nom = :nom,
+            prenom = :prenom,
+            telephone = :telephone,
+            adresse = :adresse,
+            poste = :poste
+        WHERE id = :id
+    ";
 
     $stmt = $db->prepare($query);
 
@@ -101,15 +172,26 @@ if ($method  === "PUT") {
     $stmt->bindParam(":poste", $data->poste);
 
     if ($stmt->execute()) {
+
         echo json_encode([
-            "message" => "modification du membre avec succès"
+            "id" => (int) $data->id,
+            "nom" => $data->nom,
+            "prenom" => $data->prenom,
+            "telephone" => $data->telephone,
+            "adresse" => $data->adresse,
+            "poste" => $data->poste
         ]);
-    } else{
+
+    } else {
+
+        http_response_code(500);
+
         echo json_encode([
             "message" => "Erreur lors de la modification"
         ]);
     }
 }
+
 
 if ($method === "DELETE") {
     $data = json_decode(file_get_contents("php://input"));
